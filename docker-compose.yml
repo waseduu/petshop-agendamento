@@ -1,0 +1,23 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "3001:3001"
+    environment:
+      - JWT_SECRET=pet-shop-secret-key-docker
+      - PORT=3001
+      - NODE_ENV=production
+    volumes:
+      - ./backend/data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/api/auth/login', r => process.exit(r.statusCode === 404 ? 0 : 1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
